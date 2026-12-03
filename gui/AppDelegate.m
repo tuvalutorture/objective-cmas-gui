@@ -5,40 +5,22 @@
 //  Created by Xander Gomez on 11/13/26.
 //  Copyright © 2026 Xander Gomez. All rights reserved.
 //
-//  Crowded streets all cleared away, one by one
-//  Hollow heroes separate as they run
-//  You're so cold, keep your hand in mine
-//  Wise men wonder while strong men die
+//  Close to my skin I'm falling in
+//  Someone who's been sittin' by the phone
+//  I'm left alone in another zone
+//  John says to live above hell my will is well
+//  No one is waiting for me to fail
+//  My will could sail, yeah!
 //
-//  Show me how it ends, it's alright
-//  Show me how defenseless you really are
-//  Satisfied and empty inside
-//  Well, that's alright, let's give this another try
+//  It's such a waste to be wasted in the first place
+//  I wanna taste the taste of being face to face with common grace
+//  To meditate on the warmest dream
+//  And when I walk alone I listen to our secret theme
 //
-//  If you find your family, don't you cry
-//  In this land of make believe, dead and dry
-//  You're so cold but you feel alive
-//  Lay your hands on me one last time
-//
-//  Show me how it ends, it's alright
-//  Show me how defenseless you really are
-//  Satisfied and empty inside
-//  Well, that's alright, let's give this another try
-//
-//  Show me how it ends, it's alright
-//  Show me how defenseless you really are
-//  Satisfied and empty inside
-//  Well, that's alright, let's give this another try
-//
-//  It's alright
-//
-//  It's alright, it's alright
-//  It's alright, it's alright
-//  It's alright, it's alright
-//  It's alright, it's alright
-//
-//  breaking benjamin - so cold
-//  objc is quite cold
+//  Your solar eyes are like nothing I have ever seen
+//  Somebody close that can see right through
+//  I'd take a fall and you know that I'd do anything
+//  And I will for you
 
 #import "AppDelegate.h"
 

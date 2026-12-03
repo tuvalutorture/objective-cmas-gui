@@ -76,7 +76,7 @@
     NSTextStorage *storage = self.content.textStorage;
     [storage beginEditing];
     [storage removeAttribute:NSBackgroundColorAttributeName range:self->highlightedRange];
-    [storage addAttribute:NSBackgroundColorAttributeName value:[NSColor colorWithRed:1 green:1 blue:0 alpha:0.75] range:range];
+    [storage addAttribute:NSBackgroundColorAttributeName value:[NSColor colorWithCalibratedRed:1 green:1 blue:0 alpha:0.75] range:range];
     self->highlightedRange = range;
     [storage endEditing];
 }
@@ -94,10 +94,65 @@
     str = [[self.userInput copy] autorelease];
     [self performSelectorOnMainThread:@selector(lockInput) withObject:nil waitUntilDone:YES];
     [self performSelectorOnMainThread:@selector(printOutput:) withObject:[str stringByAppendingString:@"\n"] waitUntilDone:YES];
-    [self.userInput release];
     self.userInput = nil;
     return str;
 }
+
+//- (void)textStorageDidProcessEditing:(NSNotification *)notification {
+//    NSTextStorage *textStorage = self.content.textStorage;
+//    NSLayoutManager *manager = self.content.layoutManager;
+//    NSRange editedRange = self.content.textStorage.editedRange;
+//    NSString *text = [textStorage string];
+//    if (!text.length) return;
+//    for (; editedRange.location && [text characterAtIndex:editedRange.location] != ';'; editedRange.location--);
+//    if ([text characterAtIndex:editedRange.location] == ';') editedRange.location += 1;
+//    for (; NSMaxRange(editedRange) < text.length && [text characterAtIndex:NSMaxRange(editedRange)] != ';'; editedRange.length++);
+//    if (NSMaxRange(editedRange) >= text.length) editedRange.length -= 1;
+//    if ([text characterAtIndex:NSMaxRange(editedRange)] == ';') editedRange.length -= 1;
+//
+//
+//    NSString *searchable = [[text substringWithRange:editedRange] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+//    puts("");
+//    putc([searchable characterAtIndex:0], stdout);
+//    puts("");
+//    if ([searchable characterAtIndex:0] == '@') {
+//        [manager addTemporaryAttribute:NSForegroundColorAttributeName value:[NSColor colorWithCalibratedRed:0.0f green:0.5f blue:0.0f alpha:1.0f] forCharacterRange:editedRange];
+//        return;
+//    }
+//    NSScanner *scan = [NSScanner scannerWithString:searchable];
+//    NSLog(searchable);
+//    NSString *theStr = nil;
+//    NSString *priorChar = @"";
+//    while (![scan isAtEnd]) {
+//        if ([scan scanUpToCharactersFromSet:[NSCharacterSet whitespaceAndNewlineCharacterSet] intoString:&theStr]) {
+//            int len = (int)[theStr length];
+//            if (!len) continue;
+//            int loc = (int)(editedRange.location + [scan scanLocation] - len);
+//            NSRange updatedRange = NSMakeRange(loc, len);
+//            NSColor *highlight = nil;
+//            theStr = [theStr lowercaseString];
+//            if ([self->runtime->registeredTypes objectForKey:theStr]) {
+//                highlight = [NSColor colorWithCalibratedRed:(151.0f / 255) green:(233.0f / 255) blue:(216.0f / 255) alpha:1.0f];
+//            } else if ([self->runtime->registeredBlocks objectForKey:theStr]) {
+//                highlight = [NSColor colorWithCalibratedRed:(130.0f / 255) green:(188.0f / 255) blue:(97.0f / 255) alpha:1.0f];
+//            } else if ([self->runtime->registeredOperations objectForKey:theStr] || [self->runtime->registeredOperations objectForKey:priorChar]) {
+//                if ([self->runtime->registeredOperations objectForKey:theStr]) {
+//                    priorChar = theStr;
+//                    highlight = [NSColor colorWithCalibratedRed:(255.0f / 255) green:(104.0f / 255) blue:(169.0f / 255) alpha:1.0f];
+//                }
+//                if ([[self->runtime->registeredOperations objectForKey:priorChar] objectForKey:theStr]) {
+//                    highlight = [NSColor colorWithCalibratedRed:(255.0f / 255) green:(104.0f / 255) blue:(169.0f / 255) alpha:1.0f];
+//                }
+//            }
+//
+//            if (!highlight) {
+//                [manager removeTemporaryAttribute:NSForegroundColorAttributeName forCharacterRange:updatedRange];
+//            } else {
+//                [manager addTemporaryAttribute:NSForegroundColorAttributeName value:highlight forCharacterRange:updatedRange];
+//            }
+//        }
+//    }
+//}
 
 - (void)instructionFailed:(NSNotification*)notif {
     [self performSelectorOnMainThread:@selector(highlightInstructionValue:) withObject:[NSValue valueWithRange:((SIMASInstruction*)[[notif userInfo] objectForKey:@"instruction"])->rangeOfInstruction] waitUntilDone:NO];
@@ -191,6 +246,7 @@ relapse:
     self.content.font = [NSFont fontWithName:@"Monaco" size:12.0f];
     self.content.textContainer.widthTracksTextView = NO;
     self.content.textContainer.containerSize = NSMakeSize(FLT_MAX, FLT_MAX);
+    self.content.textStorage.delegate = self;
     [NSThread detachNewThreadSelector:@selector(prepareRuntime) toTarget:self withObject:nil];
 }
 

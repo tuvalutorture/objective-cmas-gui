@@ -39,14 +39,9 @@
 //  It's the same every time
 //  You make me feel alone
 //  But alive
-//
-//  starset - t r a n s f u s 1 0 n
-//  or more accurately, my stockholm syndrome with objc
 
 #import <Cocoa/Cocoa.h>
 
-@interface AppDelegate : NSObject <NSApplicationDelegate>
-
-
+@interface AppDelegate : NSObject <NSApplicationDelegate> // i will delegate yo bitch ass 
 @end
 

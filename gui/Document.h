@@ -16,7 +16,7 @@
 #import <Cocoa/Cocoa.h>
 #import "SIMASRuntime.h"
 
-@interface Document : NSDocument <NSTextViewDelegate, NSTextFieldDelegate, NSSplitViewDelegate> {
+@interface Document : NSDocument <NSTextViewDelegate, NSTextFieldDelegate, NSSplitViewDelegate, NSTextStorageDelegate> {
     NSString *fileContents;
     SIMASRuntime *runtime;
     

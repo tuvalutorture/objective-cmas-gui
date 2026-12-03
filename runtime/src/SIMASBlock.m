@@ -5,6 +5,26 @@
 //  Created by Xander Gomez on 11/20/26.
 //  Copyright © 2026 Xander Gomez. All rights reserved.
 //
+//  Foot in mouth and head up ass-hole
+//  Whatcha talkin' 'bout?
+//  Difficult to dance 'round this one
+//  'Til you pull it out, boy
+//  You must have been so high
+//  You must have been so high
+//  Steal, borrow, refer, save your shady inference
+//  Kangaroo done hung the juror with the innocent
+//  Now you're weeping shades of cozened indigo
+//  Got lemon juice up in your eye
+//  When you pissed all over my black kettle
+//  You must have been high-high
+//  You must have been high-high
+//  Who are you to wave your finger?
+//  So full of it
+//  Eyeballs deep in muddy waters
+//  Fuckin' hypocrite
+//  Liar, lawyer; mirror show me, what's the difference?
+//  Kangaroo done hung the guilty with the innocent
+//
 
 #import "SIMASBlock.h"
 

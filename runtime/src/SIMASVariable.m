@@ -6,10 +6,10 @@
 //  Copyright © 2026 Xander Gomez. All rights reserved.
 //
 //  desperate, i will thread
-//  waiting for so long
-//  no love, there is no love
-//  die for anyone
-//  what the fuck has this program become
+//  waiting for some speed
+//  no speed, there is no speed
+//  crash for anyone
+//  what has this become
 //  something's getting in the way
 //  something's just about to break
 //  i will try to find my place
@@ -19,7 +19,7 @@
 //  i still try to find my place
 //  in the code of simas
 //
-//  breaking benjamin - diary of jane
+//  breaking "boinkout.app" benjamin - diary of jane
 
 #import "SIMASVariable.h"
 #import "SIMASRuntime.h"

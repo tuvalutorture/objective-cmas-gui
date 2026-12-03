@@ -5,6 +5,20 @@
 //  Created by Xander Gomez on 11/20/26.
 //  Copyright © 2026 Xander Gomez. All rights reserved.
 //
+//  Sweet berries ready for two, ghosts are no different than you
+//  Ghosts are now waiting for you, are you?
+//  Sweet berries ready for two, ghosts are no different than you
+//  Ghosts are now waiting for you, are you dreaming?
+//
+//  Dreaming the night
+//  Dreaming alright
+//
+//  Do we, do we know
+//  When we fly?
+//  When we, when we go
+//  Do we die?
+//
+//  question!
 
 #import <Foundation/Foundation.h>
 #import "SIMASRuntime.h"

@@ -80,6 +80,7 @@
 		D9E9953D30A8F96C00CB385F /* icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon.png; sourceTree = "<group>"; };
 		D9E9954730B15C7100CB385F /* SIMASBlock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SIMASBlock.h; sourceTree = "<group>"; };
 		D9E9954830B15C7100CB385F /* SIMASBlock.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SIMASBlock.m; sourceTree = "<group>"; };
+		D9E9954B30B2D0B300CB385F /* ramblings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ramblings.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +159,7 @@
 				D9264BF1304D594800D503F0 /* SIMASRuntime.h */,
 				D9264BF4304E05FA00D503F0 /* SIMASFunction.h */,
 				D9E9954730B15C7100CB385F /* SIMASBlock.h */,
+				D9E9954B30B2D0B300CB385F /* ramblings.h */,
 			);
 			path = headers;
 			sourceTree = "<group>";
@@ -587,7 +589,7 @@
 				);
 				INFOPLIST_FILE = gui/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.12;
+				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tuvalutorture.Objective-CMAS-GUI";
 				PRODUCT_NAME = "Objective-CMAS";
 			};
@@ -610,7 +612,7 @@
 				);
 				INFOPLIST_FILE = gui/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.12;
+				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tuvalutorture.Objective-CMAS-GUI";
 				PRODUCT_NAME = "Objective-CMAS";
 			};

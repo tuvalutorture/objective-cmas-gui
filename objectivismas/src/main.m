@@ -35,6 +35,17 @@
 //  when they break out the guillotine
 //
 //  starset - brave new world
+//
+//  oh also new STARSET album dropping 04/12/26, go check that shit out
+//  it's called r e v e l a t 1 0 n s
+//  the singles yet far (p a r a d 0 x 1 c, a n n 1 h 1 l a t 0 n, t r a n s f u s 1 0 n, and v 0 y a g e r) have been fucking FIRE
+//  so like
+//  idk i'm ordering the cd when it drops
+//  are you?
+//  anyways i fucking love dating my own code in comments
+//  uhh
+//  idk there'll be more comments here after i listen to it
+//  :smiley::thumbsup:
 
 #import <Foundation/Foundation.h>
 #import "SIMASRuntime.h"
