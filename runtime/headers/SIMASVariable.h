@@ -95,6 +95,12 @@
 - (id)initWithVar:(SIMASVariable*)var;
 @end
 
+@interface SIMASContainer : NSObject {
+    id container;
+}
+- (SIMASVariable*)getChild:(NSString*)source;
+@end
+
 @interface SIMASNumberBox : NSObject {
     @public double num; // this is just a wrapper class for a double, ngl
 }

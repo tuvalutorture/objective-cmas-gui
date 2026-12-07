@@ -32,9 +32,8 @@
 - (id)init {
     if ((self = [super init])) {
         self->labels = [NSMutableDictionary new];
-        self->variables = [NSMutableDictionary new];
+        self->associatedFrames = [NSMutableIndexSet new];
         self->childNodes = [NSMutableDictionary new];
-        self->instantiatedStructs = [NSMutableDictionary new];
     }
     return self;
 }
@@ -50,7 +49,7 @@
         SIMASInstruction *inst = [instructions objectAtIndex:(range.location + i)];
         Class blockClass = Nil;
         block->location.length = i;
-        if (![[inst->name lowercaseString] isEqualToString:@"end"] && (([[block class] usesBlacklist] && [[[block class] blacklist] containsObject:inst->operation]) || ([[block class] usesWhitelist] && ![[[block class] whitelist] containsObject:inst->operation]))) {
+        if (![[inst->name lowercaseString] isEqualToString:@"end"] && (([[[block class] blacklist] containsObject:inst->operation]) || ([[block class] whitelist] && ![[[block class] whitelist] containsObject:inst->operation]))) { // the blacklist op is safe cause if it doesnt blacklist it'll just return nil (false), but whitelist needs it cause if it returns nil, that'd get flipped to true, and always fail without a blacklist in place, hence we check the existence of a whitelist
             *ex = [SIMASException makeWithException:@"ForbiddenInstruction" andReason:@"The provided instruction is not allowed from running in this block." withInstruction:inst];
             goto killTheTree;
         } else if ((blockClass = [[SIMASRuntime runtime]->registeredBlocks objectForKey:[inst->name lowercaseString]])) {
@@ -98,72 +97,33 @@ killTheTree:
 + (int)argumentMin { return 0; }
 + (int)argumentMax { return 0; }
 + (SIMASArgumentClassifier*)argClassifiers { return NULL; }
-+ (BOOL)usesWhitelist {
-    return NO;
-}
-+ (BOOL)usesBlacklist {
-    return YES;
-}
 + (NSMutableSet*)whitelist {
     NSMutableDictionary *listDict = [[[NSThread currentThread] threadDictionary] objectForKey:@"blockWhitelists"];
     NSMutableSet *list = [listDict objectForKey:[self class]];
-    if (!list) {
-        [listDict setObject:(list = [[NSMutableSet new] autorelease]) forKey:(id<NSCopying>)[self class]];
-        [self initWhitelistData];
-    }
+    if (!list && (list = [self initWhitelistData])) [listDict setObject:list forKey:(id<NSCopying>)[self class]];
     return list;
 }
 + (NSMutableSet*)blacklist {
     NSMutableDictionary *listDict = [[[NSThread currentThread] threadDictionary] objectForKey:@"blockBlacklists"];
     NSMutableSet *list = [listDict objectForKey:[self class]];
-    if (!list) {
-        [listDict setObject:(list = [[NSMutableSet new] autorelease]) forKey:(id<NSCopying>)[self class]];
-        [self initBlacklistData];
-    }
+    if (!list && (list = [self initBlacklistData])) [listDict setObject:list forKey:(id<NSCopying>)[self class]];
     return list;
 }
-+ (void)initWhitelistData {
-    return;
++ (NSMutableSet*)initWhitelistData {
+    return nil;
 }
-+ (void)initBlacklistData {
-    NSMutableSet *set = [self blacklist]; // slightly recursive but it's fine since the second pass will have had it alloc'd and hence it wont double up on this.
-    [set addObject:[[[SIMASRuntime runtime]->registeredOperations objectForKey:@""] objectForKey:@"ret"]];
++ (NSMutableSet*)initBlacklistData {
+    return [NSMutableSet setWithObject:[[[SIMASRuntime runtime]->registeredOperations objectForKey:@""] objectForKey:@"ret"]];
 }
 - (void)reg:(NSArray*)args withException:(SIMASException**)ex { return; }
 - (void)addNode:(SIMASBlock*)node { [self->childNodes setObject:node forKey:[NSNumber numberWithInt:(int)node->location.location]]; node->parentNode = self; }
 - (void)doThings:(NSArray *)args { [self enter]; }
-- (void)addVariable:(SIMASVariable *)var forName:(NSString *)name { [self->variables setObject:var forKey:name]; }
-- (SIMASVariable*)getVar:(NSString *)name { return [self->variables objectForKey:name]; }
-- (void)deleteVariable:(NSString*)name { [self->variables removeObjectForKey:name]; }
 - (void)end { [self cleanUp]; }
-- (void)enter { [[SIMASRuntime currentProgram]->stack addObject:self]; [self clearItems]; }
-- (SIMASBlock*)clone {
-    SIMASBlock *new = [[[self class] new] autorelease];
-    [new->childNodes setDictionary:self->childNodes];
-    [new->labels setDictionary:self->labels];
-    new->location = self->location;
-    new->isClone = YES;
-    new->parentNode = self->parentNode;
-    return new;
-}
-- (SIMASBlock*)recursivelyClone {
-    SIMASBlock *new = [self clone];
-    [new->childNodes release];
-    new->childNodes = [NSMutableDictionary new];
-    NSArray *childrenKeys = [self->childNodes allKeys], *children = [self->childNodes objectsForKeys:childrenKeys notFoundMarker:[NSNull null]];
-    for (int i = 0, count = (int)[children count]; i < count; i++) {
-        SIMASBlock *newChild = [[children objectAtIndex:i] recursivelyClone];
-        [new->childNodes setObject:newChild forKey:[childrenKeys objectAtIndex:i]];
-        newChild->parentNode = new;
-    }
-    return new;
-}
-- (void)clearItems { [self->variables removeAllObjects]; }
-- (void)cleanUp { [self clearItems]; [self removeFromStack]; }
+- (void)enter { [[SIMASRuntime currentProgram]->stack addObject:[SIMASStackFrame stackFrame:self]]; }
+- (void)cleanUp { [self removeFromStack]; }
 - (SIMASBlock*)findNode:(int)pc { return [self->childNodes objectForKey:[NSNumber numberWithInt:pc]]; }
 - (NSNumber*)programCounterForLabel:(NSString*)label { return [self->labels objectForKey:label]; }
 - (SIMASBlock*)parent { return self->parentNode; }
-- (id)getStruct:(NSString*)name { return [self->instantiatedStructs objectForKey:name]; }
 - (void)preprocessLabels:(NSMutableArray*)instructions {
     for (int i = ![[[self class] identifier] isEqualToString:@""]; i < self->location.length && ![[SIMASRuntime runtime] isExcepted]; i++) {
         NSAutoreleasePool *pool = [NSAutoreleasePool new];
@@ -192,19 +152,14 @@ killTheTree:
     }
 }
 - (void)removeFromStack {
-    NSMutableArray *stack = [SIMASRuntime currentProgram]->stack;
-    for (int idx = (int)[stack count] - 1; idx >= 0; idx--) {
-        if ([stack objectAtIndex:idx] == self) {
-            [stack removeObjectAtIndex:idx];
-            return;
-        }
-    }
+    [[SIMASRuntime currentProgram]->stack removeObjectAtIndex:[self->associatedFrames lastIndex]];
+}
+- (void)removeAllInstancesFromStack {
+    [[SIMASRuntime currentProgram]->stack removeObjectsAtIndexes:self->associatedFrames];
 }
 - (void)dealloc {
-    [self->variables release];
     [self->childNodes release];
     [self->labels release];
-    [self->instantiatedStructs release];
     [super dealloc];
 }
 @end
@@ -259,7 +214,8 @@ killTheTree:
         [SIMASRuntime throwException:@"NonexistentStructure" withReason:[NSString stringWithFormat:@"Structure \"%@\" is not a valid structure.", [[args objectAtIndex:0] string]]];
         return;
     }
-    [[SIMASRuntime currentProgram]->stack addObject:newStruct];
+    SIMASStackFrame *frame = [SIMASStackFrame stackFrame:newStruct];
+    [[SIMASRuntime currentProgram]->stack addObject:frame];
     int oldPC = [SIMASRuntime currentProgram]->programCounter;
     int *pc = &[SIMASRuntime currentProgram]->programCounter;
     *pc = (int)sourceStruct->location.location + 1;
@@ -272,18 +228,42 @@ killTheTree:
         (*pc)++;
     }
     *pc = oldPC;
+    [newStruct->childNodes setDictionary:frame->variables];
     [[SIMASRuntime currentProgram]->stack removeLastObject];
-    [((SIMASStruct*)[[SIMASRuntime currentProgram]->stack lastObject])->instantiatedStructs setObject:newStruct forKey:[[args objectAtIndex:1] string]];
+    [((SIMASStackFrame*)[[SIMASRuntime currentProgram]->stack lastObject])->instances setObject:newStruct forKey:[[args objectAtIndex:1] string]];
 }
 + (SIMASStruct*)findStruct:(NSString*)name {
     SIMASStruct *struc = nil;
-    SIMASBlock *block = [[SIMASRuntime currentProgram]->stack lastObject];
-    while (!(struc = [block->instantiatedStructs objectForKey:name]) && (block = [block parent]));
+    NSMutableArray *stack = [SIMASRuntime currentProgram]->stack;
+    int idx = (int)[stack count] - 1;
+    SIMASStackFrame *frame = [stack lastObject];
+    while (!(struc = [frame->instances objectForKey:name]) && ![[[frame->block class] identifier] isEqualToString:@""] && idx > 0 && (frame = [stack objectAtIndex:--idx]));
     return struc;
 }
 - (void)dealloc {
     [self->instructions release];
     [self->name release];
     [super dealloc];
+}
+@end
+
+@implementation SIMASStackFrame
+- (id)init {
+    if ((self = [super init])) {
+        self->instances = [NSMutableDictionary new];
+        self->variables = [NSMutableDictionary new];
+    }
+    return self;
+}
++ (id)stackFrame:(SIMASBlock*)block {
+    SIMASStackFrame *frame = [SIMASStackFrame new];
+    frame->block = block;
+    return [frame autorelease];
+}
+- (id)getVar:(NSString*)name {
+    return [self->variables objectForKey:name];
+}
+- (id)getInstance:(NSString*)name {
+    return [self->instances objectForKey:name];
 }
 @end

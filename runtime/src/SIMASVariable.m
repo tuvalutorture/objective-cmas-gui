@@ -129,7 +129,7 @@
             if (!structure) return [SIMASRuntime throwException:@"NonexistentStructure" withReason:@"The structure which you are trying to find a member of does not exist."];
             return [structure getVar:theName];
         } else {
-            SIMASBlock *block = [[SIMASRuntime currentProgram]->stack lastObject];
+            SIMASStackFrame *block = [[SIMASRuntime currentProgram]->stack lastObject];
             while (!(var = [block getVar:theName]) && (block = [block parent]));
         }
         return var;

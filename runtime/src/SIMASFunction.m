@@ -97,8 +97,8 @@
 + (int)argumentMax { return 2; }
 + (BOOL)canBeNested { return NO; }
 + (NSString*)identifier { return @"fun"; }
++ (NSMutableSet*)initBlacklistData { return nil; }
 
-+ (BOOL)usesBlacklist { return NO; }
 - (SIMASBlock*)clone {
     SIMASFunction *block = (SIMASFunction*)[super clone];
     block->argumentCount = self->argumentCount;
