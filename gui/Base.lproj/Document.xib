@@ -98,11 +98,11 @@
                                                                                             </textView>
                                                                                         </subviews>
                                                                                     </clipView>
-                                                                                    <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="PbI-rG-R5v">
+                                                                                    <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="YES" id="PbI-rG-R5v">
                                                                                         <rect key="frame" x="0.0" y="355" width="484" height="15"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
-                                                                                    <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="ABP-sh-Zhu">
+                                                                                    <scroller key="verticalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="NO" id="ABP-sh-Zhu">
                                                                                         <rect key="frame" x="484" y="0.0" width="15" height="355"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
@@ -142,11 +142,11 @@
                                                                                             </textView>
                                                                                         </subviews>
                                                                                     </clipView>
-                                                                                    <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="yGi-61-AcV">
+                                                                                    <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="YES" id="yGi-61-AcV">
                                                                                         <rect key="frame" x="-100" y="-100" width="225" height="15"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
-                                                                                    <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="ZFa-IF-WTx">
+                                                                                    <scroller key="verticalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="NO" id="ZFa-IF-WTx">
                                                                                         <rect key="frame" x="210" y="0.0" width="15" height="332"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
@@ -226,11 +226,11 @@
                                                                                             </textView>
                                                                                         </subviews>
                                                                                     </clipView>
-                                                                                    <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="dd2-XW-E4c">
+                                                                                    <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="YES" id="dd2-XW-E4c">
                                                                                         <rect key="frame" x="-100" y="-100" width="225" height="15"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
-                                                                                    <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="tRT-x5-dP6">
+                                                                                    <scroller key="verticalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="NO" id="tRT-x5-dP6">
                                                                                         <rect key="frame" x="737" y="0.0" width="15" height="117"/>
                                                                                         <autoresizingMask key="autoresizingMask"/>
                                                                                     </scroller>
