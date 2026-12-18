@@ -288,8 +288,11 @@ NSArray *tokeniseStringExcludingQuotes(NSString* str, NSCharacterSet* charSet) {
 }
 
 - (void)execute {
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"InstructionExecuted" object:[SIMASRuntime runtime] userInfo:[NSMutableDictionary dictionaryWithObject:self forKey:@"instruction"]];
     NSAutoreleasePool *pool = [NSAutoreleasePool new];
+    NSMutableDictionary *info = [NSMutableDictionary new];
+    [info setObject:self forKey:@"instruction"];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"InstructionExecuted" object:[SIMASRuntime runtime] userInfo:info];
+    [info release];
     self->operation->functionPointer(self->operation->target ? self->operation->target : self->operation->targetGetter(self->arguments), self->operation->selector ? self->operation->selector : self->operation->selectorGetter(), self->arguments);
     [pool release];
 }
@@ -499,6 +502,7 @@ NSArray *tokeniseStringExcludingQuotes(NSString* str, NSCharacterSet* charSet) {
     [self->stack release];
     [self->baseBlock release];
     [self->structures release];
+    [self->baseFrame release];
     [super dealloc];
 }
 @end
@@ -535,11 +539,19 @@ SIMASFUNC(endBlock) {
 }
 
 id getBlock(NSArray* args) {
-    return [[[SIMASRuntime currentProgram]->stack lastObject] findNode:[SIMASRuntime currentProgram]->programCounter];
+    return [[getStackFrame() block] findNode:[SIMASRuntime currentProgram]->programCounter];
 }
 
-id getStackFrame(NSArray* args) {
+NSArray *getCurrentStack() {
     return [[SIMASRuntime currentProgram]->stack lastObject];
+}
+
+id getStackFrame() {
+    return [getCurrentStack() lastObject];
+}
+
+static id getTopBlock(NSArray *args) {
+    return ((SIMASStackFrame*)getStackFrame())->block;
 }
 
 @implementation SIMASRuntime
@@ -583,7 +595,7 @@ id getStackFrame(NSArray* args) {
         thing = [SIMASOperation makeWithFunction:utiliseNop];
         [thing setArgRange:1 toMaximum:3];
         [self registerOperation:thing withName:@"utilising" withPrefix:@""];
-        thing = [SIMASOperation makeWithFunction:endBlock withTargetGetter:getStackFrame andSelectorGetter:nullSelector];
+        thing = [SIMASOperation makeWithFunction:endBlock withTargetGetter:getTopBlock andSelectorGetter:nullSelector];
         [thing setMinArgs:1];
         [self registerOperation:thing withName:@"end" withPrefix:@""];
         
@@ -734,9 +746,10 @@ id getStackFrame(NSArray* args) {
     currentProgram = [SIMASProgram loadFromString:string];
     if (exceptionOccurred) goto cleanup;
     [SIMASInstruction preprocessImports:currentProgram->instructions];
-    currentProgram->baseBlock = [[SIMASBlock processBlocksForRange:NSMakeRange(0, [currentProgram->instructions count]) inInstructions:currentProgram->instructions exception:nil] retain];
+    currentProgram->baseBlock = [[SIMASBlock processBlocksForRange:NSMakeRange(0, [currentProgram->instructions count]) inInstructions:currentProgram->instructions exception:nil depth:0] retain];
     if (exceptionOccurred) goto cleanup;
-    [currentProgram->stack addObject:currentProgram->baseBlock];
+    currentProgram->baseFrame = [[SIMASStackFrame stackFrame:currentProgram->baseBlock] retain];
+    [currentProgram->stack addObject:[SIMASStackFrame makeStack]];
     [currentProgram->baseBlock preprocessLabels:currentProgram->instructions];
     if (exceptionOccurred) goto cleanup;
     for (currentProgram->programCounter = 0; currentProgram->programCounter < [currentProgram->instructions count]; currentProgram->programCounter++) {
@@ -764,8 +777,6 @@ id getStackFrame(NSArray* args) {
         if (exceptionOccurred) break;
     }
 cleanup:
-    stack = [currentProgram->stack copy];
-    for (int i = 0, count = (int)[stack count]; i < count; i++) [[stack objectAtIndex:i] cleanUp];
     [stack release];
     [appPool release];
     currentProgram = nil;

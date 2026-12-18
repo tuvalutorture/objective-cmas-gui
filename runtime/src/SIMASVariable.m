@@ -69,7 +69,7 @@
 }
 
 + (void)spawn:(NSArray*)args {
-    if ([[[SIMASRuntime currentProgram]->stack lastObject] getVar:[args objectAtIndex:0]]) {
+    if ([getStackFrame() variableForName:[args objectAtIndex:0]]) {
         [SIMASRuntime throwException:@"VariableRedefinition" withReason:[NSString stringWithFormat:@"Variable %@ has already been defined in this scope.", [args objectAtIndex:0]]];
         return;
     }
@@ -108,7 +108,7 @@
     SIMASException *validation = [SIMASRuntime validateName:name];
     if (validation) return [SIMASRuntime throwException:validation];
     newVar = [[SIMASVariable new] autorelease];
-    [[[SIMASRuntime currentProgram]->stack lastObject] addVariable:newVar forName:name];
+    [getStackFrame() addVariable:newVar forName:name];
     return newVar;
 }
 
@@ -123,14 +123,14 @@
         NSString *theName = [tokens lastObject];
         SIMASVariable *var = nil;
         if ([tokens count] >= 2) {
-            SIMASStruct *structure = [SIMASStruct findStruct:[tokens objectAtIndex:0]];
+            id structure = [SIMASStruct findStruct:[tokens objectAtIndex:0]];
             if (![theName length]) return [SIMASRuntime throwException:@"EmptyName" withReason:@"No name has been provided for a struct member."];
-            for (int i = 1, count = (int)[tokens count]; i < (count - 1) && structure; i++) structure = [structure getStruct:[tokens objectAtIndex:i]];
+            for (int i = 1, count = (int)[tokens count]; i < (count - 1) && structure; i++) structure = [structure instanceForName:[tokens objectAtIndex:i]];
             if (!structure) return [SIMASRuntime throwException:@"NonexistentStructure" withReason:@"The structure which you are trying to find a member of does not exist."];
-            return [structure getVar:theName];
+            return [structure variableForName:theName];
         } else {
-            SIMASBlock *block = [[SIMASRuntime currentProgram]->stack lastObject];
-            while (!(var = [block getVar:theName]) && (block = [block parent]));
+            id block = getStackFrame();
+            while (!(var = [block variableForName:theName]) && (block = [block parent]));
         }
         return var;
     }

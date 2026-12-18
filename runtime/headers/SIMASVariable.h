@@ -65,6 +65,13 @@
 - (id)data;
 @end
 
+@interface SIMASCollection : NSObject {
+    id backing;
+}
++ (NSArray*)splittingStrings; // an array of tokens that it "splits" on to get the value
+- (id)retrieveMember:(id)argument;
+@end
+
 @protocol SIMASDataType <NSObject> // fyi you're expected to both conform to the protocol AND extend the base class (if you want to participate in type conversion), this just gives things you *have* to implement yourself
 + (NSString*)name; // return whatever you call it, i.e. "num". this is the name that is also given to the runtime
 - (BOOL)isEqualTo:(SIMASData*)object;

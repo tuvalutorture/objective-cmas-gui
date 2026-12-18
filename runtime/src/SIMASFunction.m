@@ -24,11 +24,6 @@
 #import "SIMASRuntime.h"
 
 @implementation SIMASFunction
-- (id)init {
-    if ((self = [super init])) self->arguments = [NSMutableArray new];
-    return self;
-}
-
 - (void)reg:(NSArray*)args withException:(SIMASException**)ex {
     SIMASProgram *program = [SIMASRuntime currentProgram];
     NSString *name = [args objectAtIndex:0];
@@ -44,12 +39,12 @@
 }
 
 + (void)returnFunction:(NSArray*)args {
-    SIMASBlock *block = [[SIMASRuntime currentProgram]->stack lastObject];
-    while (![block isKindOfClass:[SIMASFunction class]] && block) {
-        [block cleanUp];
+    id block = getStackFrame();
+    while (![[block block] isKindOfClass:[SIMASFunction class]] && block) {
         block = [block parent];
+        [(NSMutableArray*)getCurrentStack() removeLastObject];
     }
-    if (block) [(SIMASFunction*)block ret:args];
+    if (block) [(SIMASFunction*)[block block] ret:args];
     else [SIMASRuntime throwException:@"IllegalReturn" withReason:@"A return call was made outside of a function. Return calls MUST be made inside functions."];
 }
 
@@ -69,24 +64,14 @@
             newVar = nil;
         }
     }
-    program->programCounter = returnTo;
-    SIMASBlock *block = [program->stack lastObject];
-    while (self != block && block) {
-        [block cleanUp];
-        block = [block parent];
-    }
-    [self cleanUp];
+    program->programCounter = [[((SIMASStackFrame*)getStackFrame())->info objectForKey:@"returnTo"] intValue];
+    [program->stack removeLastObject];
     if (newVar) {
         NSString *name = [NSString stringWithFormat:@"$%@", self->name];
-        [[program->stack lastObject] deleteVariable:name];
-        [[program->stack lastObject] addVariable:newVar forName:name];
+        [getStackFrame() deleteVariable:name];
+        [getStackFrame() addVariable:newVar forName:name];
         [newVar release];
     }
-}
-
-- (void)cleanUp {
-    [self->arguments removeAllObjects];
-    [super cleanUp];
 }
 
 - (void)doThings:(NSArray*)args {
@@ -99,26 +84,17 @@
 + (NSString*)identifier { return @"fun"; }
 
 + (BOOL)usesBlacklist { return NO; }
-- (SIMASBlock*)clone {
-    SIMASFunction *block = (SIMASFunction*)[super clone];
-    block->argumentCount = self->argumentCount;
-    block->name = [self->name copy];
-    return block;
-}
 + (void)jump:(NSArray*)args {
     NSString *name = [args objectAtIndex:0];
     SIMASProgram *program = [SIMASRuntime currentProgram];
     SIMASFunction *theFunc = nil;
-    SIMASFunction *function = nil;
     if (!(theFunc = [program->functions objectForKey:name])) { [SIMASRuntime throwException:@"IllegalFunction" withReason:[NSString stringWithFormat:@"Function %@ does not exist.", name]]; return; }
     if ([args count] != 1 + (theFunc->argumentCount * 2)) {
         [SIMASRuntime throwException:@"IllegalArgumentCount" withReason:[NSString stringWithFormat:@"An improper number of arguments was passed to call to function %@ (expected %d, recieved %d)", name, 1 + (theFunc->argumentCount * 2), (int)[args count]]];
         return;
     }
-    // mmm this is sketch as fuck i dont like it I DONT LIKE IT I SAY
-    function = (SIMASFunction*)[theFunc recursivelyClone];
-    NSMutableArray *newArgs = [NSMutableArray new];
-    for (int i = 0; i < function->argumentCount; i++) {
+    NSMutableArray *newArgs = [[NSMutableArray new] autorelease];
+    for (int i = 0; i < theFunc->argumentCount; i++) {
         NSString *typeString = [[args objectAtIndex:i * 2 + 1] lowercaseString];
         NSString *nameString = [args objectAtIndex:i * 2 + 2];
         SIMASVariable *newVar = [[SIMASVariable new] autorelease];
@@ -133,17 +109,17 @@
             [newArgs addObject:newVar];
         }
     }
-    [function enter];
-    [function->arguments setArray:newArgs];
-    for (int i = 0, count = (int)[newArgs count]; i < count; i++) [function addVariable:[function->arguments objectAtIndex:i] forName:[NSString stringWithFormat:@"$%d", i + 1]];
-    [newArgs release];
-    function->returnTo = program->programCounter;
-    program->programCounter = (int)function->location.location;
+    id newStack = [SIMASStackFrame makeStack];
+    [program->stack addObject:newStack];
+    SIMASStackFrame *frame = [SIMASStackFrame stackFrame:theFunc];
+    [frame addToStack];
+    for (int i = 0, count = (int)[newArgs count]; i < count; i++) [frame addVariable:[newArgs objectAtIndex:i] forName:[NSString stringWithFormat:@"$%d", i + 1]];
+    [frame->info setObject:[NSNumber numberWithInt:program->programCounter] forKey:@"returnTo"];
+    program->programCounter = (int)theFunc->location.location;
 }
 
 - (void)dealloc {
     [self->name release];
-    [self->arguments release];
     [super dealloc];
 }
 @end

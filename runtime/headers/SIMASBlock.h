@@ -24,16 +24,14 @@
 #import "SIMASRuntime.h"
 
 @interface SIMASBlock : NSObject {
-    NSMutableDictionary *variables;
     NSMutableDictionary *labels;
     NSMutableDictionary *childNodes; // indexed by NSNumber
-    NSMutableDictionary *instantiatedStructs;
     NSRange location;
     SIMASBlock *parentNode; // ouuuuh SHIT is this a tree!?
-    BOOL isClone;
+    int depth;
 }
 
-+ (SIMASBlock*)processBlocksForRange:(NSRange)range inInstructions:(NSArray *)instructions exception:(SIMASException**)ex; // supply nil to the third arg
++ (SIMASBlock*)processBlocksForRange:(NSRange)range inInstructions:(NSArray *)instructions exception:(SIMASException**)ex depth:(int)depth; // supply nil to the third arg
 + (id)blockWithLocation:(NSRange)location;
 + (NSString*)identifier; // fun
 + (int)argumentMin;
@@ -55,16 +53,10 @@
 - (SIMASBlock*)findNode:(int)pc;
 - (SIMASBlock*)parent;
 - (void)doThings:(NSArray*)args;
-- (void)addVariable:(SIMASVariable*)var forName:(NSString*)name;
-- (SIMASVariable*)getVar:(NSString*)name;
-- (id)getStruct:(NSString*)name;
-- (void)deleteVariable:(NSString*)name;
 - (void)end;
-- (void)clearItems;
-- (void)cleanUp; // called to clean up after execution of a block OR when a block is jumped out of
-- (SIMASBlock*)clone; // this returns a clone (strongly held, but autodeleted with cleanup)
-- (SIMASBlock*)recursivelyClone;
 - (void)removeFromStack;
+- (int)depth;
+- (SIMASBlock*)block;
 @end
 
 @interface SIMASBlockGeneric : SIMASBlock
@@ -76,4 +68,26 @@
 }
 + (void)spawn:(NSArray*)args;
 + (SIMASStruct*)findStruct:(NSString*)name;
+@end
+
+@interface SIMASStackFrame : NSObject {
+@public
+    NSMutableDictionary *variables;
+    NSMutableDictionary *instances;
+    NSMutableDictionary *info;
+    SIMASBlock *block;
+    id parent;
+}
++ (id)stackFrame:(SIMASBlock*)block;
++ (id)makeStack;
++ (void)makeOnly;
++ (BOOL)unwindUntilBlock:(SIMASBlock*)target;
+- (void)addVariable:(id)variable forName:(NSString*)name;
+- (void)addInstance:(id)instance forName:(NSString*)name;
+- (id)variableForName:(NSString*)name;
+- (id)instanceForName:(NSString*)name;
+- (void)deleteVariable:(NSString*)name;
+- (void)addToStack;
+- (id)parent;
+- (SIMASBlock*)block;
 @end

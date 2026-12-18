@@ -22,8 +22,6 @@
 @public
     int argumentCount;
     NSString *name;
-    NSMutableArray *arguments;
-    int returnTo;
 }
 
 + (void)returnFunction:(NSArray*)args;

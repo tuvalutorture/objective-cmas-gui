@@ -53,3 +53,9 @@
 //  [sun 22/11/26, 02:59 UTC-07:00]
 //  i maded the chickens hehe
 //  spicy
+//
+//  [thurs 17/12/26, 17:49 UTC-07:00]
+//  what the fuck is UP my guys
+//  it's now winter break
+//  i got 3 days before cont.d ends
+//  so lets lock the FUCK IN RAAAGH

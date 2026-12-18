@@ -94,12 +94,16 @@
 
 @class SIMASRuntime;
 @class SIMASBlock;
+@class SIMASStackFrame;
 
 extern SIMASFUNC(labelNop);
 
 NSString *formatEscapes(NSString*);
 NSString *unformatEscapes(NSString*);
 NSArray *tokeniseStringExcludingQuotes(NSString*, NSCharacterSet*);
+
+NSArray *getCurrentStack(void);
+id getStackFrame(void);
 
 typedef NS_ENUM(int, SIMASArgumentClassifier) {
     SIMASArgumentNumber = 1,
@@ -190,6 +194,7 @@ typedef NS_ENUM(int, SIMASArgumentClassifier) {
     NSMutableDictionary *functions;
     NSMutableDictionary *structures;
     SIMASBlock *baseBlock;
+    SIMASStackFrame *baseFrame;
     int programCounter;
 }
 @end

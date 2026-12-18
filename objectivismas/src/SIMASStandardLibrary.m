@@ -272,23 +272,18 @@ SIMASFUNC(pointationNotation) {
     if (!variable1 || [name characterAtIndex:0] == '$' || [[args objectAtIndex:0] characterAtIndex:0] == '$') { [SIMASRuntime throwException:@"IllegalName" withReason:@"Variable names cannot start with '$' (reserved)."]; return; }
     if ([[[args objectAtIndex:1] lowercaseString] isEqualToString:@"in"]) { [SIMASRuntime throwException:@"IllegalName" withReason:@"Variable names cannot be 'in' (reserved)."]; return; }
     SIMASVariable *pointer = [SIMASVariable findVariable:name];
-    if (pointer) [[[SIMASRuntime currentProgram]->stack lastObject] deleteVariable:name];
-    [[[SIMASRuntime currentProgram]->stack lastObject] addVariable:pointer forName:name];
+    if (pointer) [getStackFrame() deleteVariable:name];
+    [getStackFrame() addVariable:pointer forName:name];
 }
 
+// ADD UNWINDING CODE PROPER HERE
 NSNumber *doJump(NSString* name) { // please note that this automatically unwinds the stack
     NSNumber *jmp = nil;
-    NSAutoreleasePool *pool = [NSAutoreleasePool new];
-    SIMASBlock *block = [[[[SIMASRuntime currentProgram]->stack lastObject] retain] autorelease];
+    SIMASBlock *block = [getStackFrame() block];
     do {
         jmp = [block programCounterForLabel:name];
-        if (!jmp)
-            [block cleanUp];
-    } while (!jmp && ((![[[block class] identifier] isEqualToString:@""]) && ([[(block = [block parent]) retain] autorelease] || [[(block = [[SIMASRuntime currentProgram]->stack lastObject]) retain] autorelease])));
-    [pool release];
-    if (jmp && [[[block class] identifier] isEqualToString:@""]) {
-        while ([[SIMASRuntime currentProgram]->stack count] > 1) [[[SIMASRuntime currentProgram]->stack lastObject] cleanUp];
-    }
+    } while (!jmp && ((![[[block class] identifier] isEqualToString:@""]) && ((block = [block parent]) || (block = [getStackFrame() block]))));
+    if (jmp) [SIMASStackFrame unwindUntilBlock:block];
     return jmp;
 }
 
