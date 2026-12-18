@@ -65,8 +65,6 @@ int main(int argc, const char * argv[]) {
             [[SIMASRuntime runtime] runFromString:program];
             [programPool release];
         }
-    } else {
-        [[SIMASRuntime runtime] runFromString:@"import /Users/xandergomez/Downloads/Tests/fibonacci.simas;"];
     }
     [pool release];
     [[SIMASRuntime runtime] release];

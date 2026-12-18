@@ -59,3 +59,37 @@
 //  it's now winter break
 //  i got 3 days before cont.d ends
 //  so lets lock the FUCK IN RAAAGH
+//
+//  [thurs 17/12/26, 20:19 UTC-07:00]
+//  i’m going fucking insane
+//  i just fixed a big feature in my program
+//  the issue is
+//  I DONT TRUST INSTRUMENTS
+//  it says no leaks
+//  the allocations stay roughly stable
+//  but i DONT TRUST THAT
+//  the code i wrote is cursed as all hell
+//  and i am not an infaliable programmer
+//  in this manually reference counted hell
+//  i am sure i am leaking something somewhere
+//  but everything is telling me i’m not
+//  but i cant trust what i’m being told
+//  i know somewhere something is leaking
+//  but i can’t prove it
+//  I CANT PROVE IT I SAY
+//  HOW DOES ONE FIX SOMETHING UNPROVABLE I ASK
+//
+//  [thurs 17/12/26, 21:04 UTC-07:00]
+//  (to the tune of The Diary of Jane)
+//  *something's getting in the way*
+//  *something's leaking for sure*
+//  *i will try to find the leak*
+//  *in the code that i write*
+//  *as i run another test*
+//  *as i chug another can* [white monster]
+//  *i still try to find the leak*
+//  *in the code that i have wrote*
+//  *so tell me*
+//  *where it IS*
+//
+//  (yes i am going that insane please help me 😭)

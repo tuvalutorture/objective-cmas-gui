@@ -8,9 +8,9 @@ License: GPLv3, which is the same as the [original SIMAS repo, which is also lic
 with a syntax that is inspired by the Assembly programming language.<br>
 In SIMAS, each line starts with an instruction, optionally followed by one or more operands, just like Assembly.<br>
 To run a SIMAS program, simply run ```./simas <filename(s)>```. <br>
-You can also run just ```./simas``` for the SIMAS command line.
 
-Note: Building CMAS requires you to either use a Macintosh / NeXTSTEP computer with Xcode / Project builder installed OR a compiler with GNUSTEP. 
+Note: Building CMAS requires you to either use a Macintosh / NeXTSTEP computer with Xcode / Project builder installed OR a compiler with GNUSTEP. <br>
+Note 2: Electric Boogaloo: There is a demo program (`demo.simas`) included for you to explore some of the features of Objective-CMAS (and why it's better than the rest)
 
 **Additional Notes** <br>
 SIMAS is case-sensitive, although instructions and data types are not. <br>

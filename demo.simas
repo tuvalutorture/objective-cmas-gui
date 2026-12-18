@@ -1,0 +1,60 @@
+struct conditionals;
+	num eighteen;
+	num nineteen;
+end struct;
+
+struct struct;
+	num seventeen;
+	str glooby;
+	new conditionals conditionals;
+	bool condition;
+end struct;
+new struct spine;
+set num spine->seventeen 58;
+print spine->seventeen;
+set str spine->glooby "gloob";
+
+label printer;
+	println;
+	print spine->glooby;
+	add num spine->conditionals->eighteen 1;
+	copy spine->conditionals->eighteen spine->condition;
+	ste bool spine->condition 10;
+jumpv printer spine->condition;
+
+fun functionally 1;
+	num condition;
+	block;
+		call severance str "";
+		print $severance;
+		sub num $1 1;
+		copy $1 condition;
+		gt bool condition 0;
+		add num spine->conditionals->nineteen 1;
+		jumpnv jumper condition;
+		jumpv printer condition;
+		call functionally v $1; 
+	end block;
+	label jumper; 
+	ret;
+end fun;
+
+fun severance 1; 
+	block; 
+		println;
+		print "severance is chill";
+		println;
+		print $1;
+		println;
+	end block;	
+	ret str "forty six and two";
+end fun;
+
+call severance str "glooby";
+print $severance;
+block;
+	call functionally num 32;
+	println;
+end block;
+print "YAYAYAYAY IT WORKS, ";
+print spine->conditionals->nineteen;
